@@ -1,6 +1,6 @@
 // modules/state.js
 
-import { APP } from "./app.js";
+const APP = "baglama";
 
 let state = null;
 

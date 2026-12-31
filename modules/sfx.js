@@ -1,9 +1,28 @@
 // modules/sfx.js
 
-import { audio, play_sound } from "./app.js";
+import { audio, play_sound, gain_from_digits } from "./app.js";
+import { get, set                            } from "./state.js";
 
-export function play_bop(gain) { play_sound(bop_buffer, gain = .5); }
-export function play_thud(gain) { play_sound(thud_buffer, gain = .5); }
+get("bop_gain", "100");
+get("thud_gain", "100");
+
+export function play_bop() {
+  const gain = gain_from_digits(get("bop_gain"));
+  play_sound(bop_buffer, gain); 
+}
+
+export function play_thud() {
+  const gain = gain_from_digits(get("thud_gain"));
+  play_sound(thud_buffer, gain); 
+}
+
+function bop() {
+  play_bop(gain_from_digits(get("bop_gain")));
+}
+
+function thud() {
+  play_thud(gain_from_digits(get("thud_gain")));
+}
 
 const bop_buffer = ((audioCtx) => {
   const duration = 0.095; // 95ms keeps it snappy and buoyant

@@ -22,10 +22,10 @@ export class Ring {
   #objs;
   #f;
   #index;
-  constructor(objs, f = null) {
+  constructor(objs, options = {}) {
     this.#objs = objs;
-    this.#f = f;
-    this.#index = 0;
+    this.#f = options.f ?? null;
+    this.#index = options.index ?? 0;
   }
   get index() { return this.#index; }
   set index(value) { this.#index = value; }

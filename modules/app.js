@@ -1,48 +1,5 @@
 // modules/app.js
 
-/////////////////////////////////////////////////////////////////////////////////
-//
-// persistent app state
-//
-/////////////////////////////////////////////////////////////////////////////////
-
-export const APP = "immediate";
-let state = null;
-
-const initial_state = {
-  version: '0'
-};
-
-function save_state() {
-  localStorage.setItem(APP, JSON.stringify(state));
-}
-
-if (localStorage.getItem(APP) === null) {
-  state = structuredClone(initial_state);
-  save_state();		
-} else {
-  state = JSON.parse(localStorage.getItem(APP));
-  if (state.version !== initial_state.version) {
-    state = structuredClone(initial_state);
-    save_state();		
-    location.replace(window.location.origin + "/" + APP + "/" + window.location.search); 
-  }
-}
-
-export function get(key, default_value) {
-  if (!(key in state)) { 
-    state[key] = default_value; 
-    save_state(); 
-  }
-  return state[key];
-}
-
-export function set(key, value = true) {
-  state[key] = value;
-  save_state();
-  return value;
-}
-
 /////////////////////////////////////////////////////////////////////////////////////////
 //
 // canvas
@@ -119,6 +76,20 @@ export function play_sound(buffer, volume) {
     source.disconnect();
   };
 }
+
+export function gain_from_digits(digits) {
+  if (digits === "1".repeat(digits.length)) return 1;
+  let gain = 0;
+  for (let i = 0; i < digits.length - 1; ++i) {
+    if (digits[i] === "1") gain += Math.pow(.5, i + 1);
+  }
+  if (digits[digits.length - 1] === "1") {
+    gain += Math.pow(.5, digits.length - 1);
+  }
+  return gain;
+}
+
+
 
 /////////////////////////////////////////////////////////////////////////////////////////
 //

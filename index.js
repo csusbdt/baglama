@@ -1,16 +1,22 @@
 // index.js
 
-import { get, set                                        } from "./modules/state.js";
-import { fill_canvas, set_input, load_assets, play_sound } from "./modules/app.js";
-import { Obj, Ring, Union                                } from "./modules/objs.js";
-import { play_bop, play_thud                             } from "./modules/sfx.js";
-import { Music                                           } from "./modules/music.js";
+import {
+  fill_canvas, set_input, load_assets, play_sound, gain_from_digits 
+} from "./modules/app.js";
+import { get, set            } from "./modules/state.js";
+import { Obj, Ring, Union    } from "./modules/objs.js";
+import { play_bop, play_thud } from "./modules/sfx.js";
+import { Music               } from "./modules/music.js";
 
 const [
   i_go_scene_1, i_loop_connector, i_looping_off, i_looping_on, i_play_off, i_play_on,
-  i_go_scene_0, i_labels, 
-  i_half_off, i_half_on, i_quarter_off, i_quarter_on, i_eighth_off, i_eighth_on,
-  i_sixteenth_off, i_sixteenth_on, i_thirtysecond_off, i_thirtysecond_on
+  i_go_scene_0,
+  i_music_off_0, i_music_off_1, i_music_off_2, i_music_off_3, i_music_off_4, 
+  i_music_on_0, i_music_on_1, i_music_on_2, i_music_on_3, i_music_on_4,
+  i_bop_off_0, i_bop_off_1, i_bop_off_2, 
+  i_bop_on_0, i_bop_on_1, i_bop_on_2,
+  i_thud_off_0, i_thud_off_1, i_thud_off_2, 
+  i_thud_on_0, i_thud_on_1, i_thud_on_2
 ] = await load_assets([
   "./images/scene_0/go_scene_1.png",  
   "./images/scene_0/loop_connector.png",
@@ -18,18 +24,30 @@ const [
   "./images/scene_0/looping_on.png",
   "./images/scene_0/play_off.png",
   "./images/scene_0/play_on.png",
-  "./images/scene_1/go_scene_0.png",
-  "./images/scene_1/labels.png",
-  "./images/scene_1/half_off.png",
-  "./images/scene_1/half_on.png",
-  "./images/scene_1/quarter_off.png",
-  "./images/scene_1/quarter_on.png",  
-  "./images/scene_1/eighth_off.png",
-  "./images/scene_1/eighth_on.png",
-  "./images/scene_1/sixteenth_off.png",
-  "./images/scene_1/sixteenth_on.png",
-  "./images/scene_1/thirtysecond_off.png",
-  "./images/scene_1/thirtysecond_on.png"  
+  "./images/scene_1/go_scene_0.png",  
+  "./images/scene_1/music_off_0.png",
+  "./images/scene_1/music_off_1.png",
+  "./images/scene_1/music_off_2.png",
+  "./images/scene_1/music_off_3.png",
+  "./images/scene_1/music_off_4.png",
+  "./images/scene_1/music_on_0.png",
+  "./images/scene_1/music_on_1.png",
+  "./images/scene_1/music_on_2.png",
+  "./images/scene_1/music_on_3.png",
+  "./images/scene_1/music_on_4.png",  
+  "./images/scene_1/bop_off_0.png",
+  "./images/scene_1/bop_off_1.png",
+  "./images/scene_1/bop_off_2.png",
+  "./images/scene_1/bop_on_0.png",
+  "./images/scene_1/bop_on_1.png",
+  "./images/scene_1/bop_on_2.png",
+  "./images/scene_1/thud_off_0.png",
+  "./images/scene_1/thud_off_1.png",
+  "./images/scene_1/thud_off_2.png",
+  "./images/scene_1/thud_on_0.png",
+  "./images/scene_1/thud_on_1.png",
+  "./images/scene_1/thud_on_2.png"
+
 ]);
 
 const music = new Music("./music/baglama_0.mp3", {
@@ -58,49 +76,77 @@ const scene_0 = (() => {
 })();
 
 const scene_1 = (() => {
-  function gain_from_digits(digits) {
-    let gain = 0;
-    for (let i = 0; i < digits.length; ++i) {
-      if (digits[i] === 1) gain += Math.pow(.5, i + 1);
-    }
-    return gain;
+  function get_digit(key, i) {
+    return Number(get(key)[i]);
   }
-  function get_gain_digit(i) {
-    return get("music_gain")[i];
+  function set_digit(key, i, value) {
+    let gain = get(key);
+    gain = gain.slice(0, i) + value + gain.slice(i + 1);
+    set(key, gain);
   }
-  function set_gain_digit(i, value) {
-    let music_gain = get("music_gain");
-    music_gain = music_gain.slice(0, i) + value + music_gain.slice(i + 1);
-    set("music_gain", music_gain);
-    music.setVolume(gain_from_digits(music_gain));
-  }
-  const half_button = new Ring([
-    new Obj(i_half_off, () => { set_gain_digit(0, 1); play_bop(); half_button.next(); }),
-    new Obj(i_half_on, () => { set_gain_digit(0, 0); play_bop(); half_button.next(); })
-  ]);
-  const quarter_button = new Ring([
-    new Obj(i_quarter_off, () => { set_gain_digit(1, 1); play_bop(); quarter_button.next(); }),
-    new Obj(i_quarter_on, () => { set_gain_digit(1, 0); play_bop(); quarter_button.next(); })
-  ]);
-  const eighth_button = new Ring([
-    new Obj(i_eighth_off, () => { set_gain_digit(2, 1); play_bop(); eighth_button.next(); }),
-    new Obj(i_eighth_on, () => { set_gain_digit(2, 0); play_bop(); eighth_button.next(); })
-  ]);
   
-  return new Obj(i_go_scene_0, () => {
+  const button_0 = new Ring([
+    new Obj(i_music_off_0, () => { set_digit("music_gain", 0, 1); play_bop(); button_0.next(); }),
+    new Obj(i_music_on_0, () => { set_digit("music_gain", 0, 0); play_bop(); button_0.next(); })
+  ], { index: get_digit("music_gain", 0), f: () => music.setVolume(gain_from_digits(get("music_gain"))) });
+  const button_1 = new Ring([
+    new Obj(i_music_off_1, () => { set_digit("music_gain", 1, 1); play_bop(); button_1.next(); }),
+    new Obj(i_music_on_1, () => { set_digit("music_gain", 1, 0); play_bop(); button_1.next(); })
+  ], { index: get_digit("music_gain", 1), f: () => music.setVolume(gain_from_digits(get("music_gain"))) });
+  const button_2 = new Ring([
+    new Obj(i_music_off_2, () => { set_digit("music_gain", 2, 1); play_bop(); button_2.next(); }),
+    new Obj(i_music_on_2, () => { set_digit("music_gain", 2, 0); play_bop(); button_2.next(); })
+  ], { index: get_digit("music_gain", 2), f: () => music.setVolume(gain_from_digits(get("music_gain"))) });
+  const button_3 = new Ring([
+    new Obj(i_music_off_3, () => { set_digit("music_gain", 3, 1); play_bop(); button_3.next(); }),
+    new Obj(i_music_on_3, () => { set_digit("music_gain", 3, 0); play_bop(); button_3.next(); })
+  ], { index: get_digit("music_gain", 3), f: () => music.setVolume(gain_from_digits(get("music_gain"))) });
+  const button_4 = new Ring([
+    new Obj(i_music_off_4, () => { set_digit("music_gain", 4, 1); play_bop(); button_4.next(); }),
+    new Obj(i_music_on_4, () => { set_digit("music_gain", 4, 0); play_bop(); button_4.next(); })
+  ], { index: get_digit("music_gain", 4), f: () => music.setVolume(gain_from_digits(get("music_gain"))) });
+  const go_scene_0_button = new Obj(i_go_scene_0, () => {
     play_bop();
     scene.next();
     set("scene_index", 0);
   });
+  const bop_button_0 = new Ring([
+    new Obj(i_bop_off_0, () => { set_digit("bop_gain", 0, 1); play_bop(); bop_button_0.next(); }),
+    new Obj(i_bop_on_0, () => { set_digit("bop_gain", 0, 0); play_bop(); bop_button_0.next(); })
+  ], { index: get_digit("bop_gain", 0) });
+  const bop_button_1 = new Ring([
+    new Obj(i_bop_off_1, () => { set_digit("bop_gain", 1, 1); play_bop(); bop_button_1.next(); }),
+    new Obj(i_bop_on_1, () => { set_digit("bop_gain", 1, 0); play_bop(); bop_button_1.next(); })
+  ], { index: get_digit("bop_gain", 1) });
+  const bop_button_2 = new Ring([
+    new Obj(i_bop_off_2, () => { set_digit("bop_gain", 2, 1); play_bop(); bop_button_2.next(); }),
+    new Obj(i_bop_on_2, () => { set_digit("bop_gain", 2, 0); play_bop(); bop_button_2.next(); })
+  ], { index: get_digit("bop_gain", 2) });
+  const thud_button_0 = new Ring([
+    new Obj(i_thud_off_0, () => { set_digit("thud_gain", 0, 1); play_thud(); thud_button_0.next(); }),
+    new Obj(i_thud_on_0, () => { set_digit("thud_gain", 0, 0); play_thud(); thud_button_0.next(); })
+  ], { index: get_digit("thud_gain", 0) });
+  const thud_button_1 = new Ring([
+    new Obj(i_thud_off_1, () => { set_digit("thud_gain", 1, 1); play_thud(); thud_button_1.next(); }),
+    new Obj(i_thud_on_1, () => { set_digit("thud_gain", 1, 0); play_thud(); thud_button_1.next(); })
+  ], { index: get_digit("thud_gain", 1) });
+  const thud_button_2 = new Ring([
+    new Obj(i_thud_off_2, () => { set_digit("thud_gain", 2, 1); play_thud(); thud_button_2.next(); }),
+    new Obj(i_thud_on_2, () => { set_digit("thud_gain", 2, 0); play_thud(); thud_button_2.next(); })
+  ], { index: get_digit("thud_gain", 2) });
+  return new Union([
+    go_scene_0_button,
+    button_0, button_1, button_2, button_3, button_4, 
+    bop_button_0, bop_button_1, bop_button_2,
+    thud_button_0, thud_button_1, thud_button_2
+  ]);
 })();
 
 const scene = new Ring([ scene_0, scene_1 ]);
 scene.index = get("scene_index", 0);
 
 function input(p) {
-  if (!scene.hit(p)) {
-    play_thud();
-  }
+  if (!scene.hit(p)) play_thud();
   update_canvas();
 }
 
