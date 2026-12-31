@@ -7,8 +7,26 @@ import { Obj, Ring, Union                                } from "./modules/objs.
 import { play_bop, play_thud                             } from "./modules/sfx.js";
 import { Music                                           } from "./modules/music.js";
 
+const image_names_0 = [
+  "go_scene_1", 
+  "play_off", "play_on", "looping_off", "looping_on",
+  "loop_connector",
+  "help_labels", "help_off", "help_on"
+];
+
+const image_names_1 = [
+  "go_scene_0",  
+  "music_off_0", "music_off_1", "music_off_2", "music_off_3", "music_off_4",
+  "music_on_0", "music_on_1", "music_on_2", "music_on_3", "music_on_4",  
+  "bop_off_0", "bop_off_1", "bop_off_2", "bop_on_0", "bop_on_1", "bop_on_2",
+  "thud_off_0", "thud_off_1", "thud_off_2", "thud_on_0", "thud_on_1", "thud_on_2"
+];
+
 const [
-  i_go_scene_1, i_loop_connector, i_looping_off, i_looping_on, i_play_off, i_play_on,
+  i_go_scene_1, 
+  i_play_off, i_play_on, i_looping_off, i_looping_on, 
+  i_loop_connector,
+  i_help_labels, i_help_off, i_help_on,
   i_go_scene_0,
   i_music_off_0, i_music_off_1, i_music_off_2, i_music_off_3, i_music_off_4, 
   i_music_on_0, i_music_on_1, i_music_on_2, i_music_on_3, i_music_on_4,
@@ -17,35 +35,8 @@ const [
   i_thud_off_0, i_thud_off_1, i_thud_off_2, 
   i_thud_on_0, i_thud_on_1, i_thud_on_2
 ] = await load_assets([
-  "./images/scene_0/go_scene_1.png",  
-  "./images/scene_0/loop_connector.png",
-  "./images/scene_0/looping_off.png",
-  "./images/scene_0/looping_on.png",
-  "./images/scene_0/play_off.png",
-  "./images/scene_0/play_on.png",
-  "./images/scene_1/go_scene_0.png",  
-  "./images/scene_1/music_off_0.png",
-  "./images/scene_1/music_off_1.png",
-  "./images/scene_1/music_off_2.png",
-  "./images/scene_1/music_off_3.png",
-  "./images/scene_1/music_off_4.png",
-  "./images/scene_1/music_on_0.png",
-  "./images/scene_1/music_on_1.png",
-  "./images/scene_1/music_on_2.png",
-  "./images/scene_1/music_on_3.png",
-  "./images/scene_1/music_on_4.png",  
-  "./images/scene_1/bop_off_0.png",
-  "./images/scene_1/bop_off_1.png",
-  "./images/scene_1/bop_off_2.png",
-  "./images/scene_1/bop_on_0.png",
-  "./images/scene_1/bop_on_1.png",
-  "./images/scene_1/bop_on_2.png",
-  "./images/scene_1/thud_off_0.png",
-  "./images/scene_1/thud_off_1.png",
-  "./images/scene_1/thud_off_2.png",
-  "./images/scene_1/thud_on_0.png",
-  "./images/scene_1/thud_on_1.png",
-  "./images/scene_1/thud_on_2.png"
+  ...image_names_0.map(image_name => "./images/scene_0/" + image_name + ".png"), 
+  ...image_names_1.map(image_name => "./images/scene_1/" + image_name + ".png")
 ]);
 
 const music = new Music("./music/baglama_0.mp3", {
@@ -53,8 +44,17 @@ const music = new Music("./music/baglama_0.mp3", {
     play_button.index = 0;
     update_canvas();
   },
-  volume: gain_from_digits(get("music_gain", "11111"))
+  volume: gain_from_digits(get("music_gain", "11111")),
+  onBuffering: () => on_buffering()
 });
+
+function on_buffering(is_buffering) {
+  if (is_buffering) {
+    console.log("buffering audio delay");
+  } else {
+    console.log("buffering delay ended");
+  }
+}
 
 const scene_0 = (() => {
   const go_scene_1 = new Obj(i_go_scene_1, () => {
@@ -70,7 +70,14 @@ const scene_0 = (() => {
     new Obj(i_looping_off, () => { music.loop = true; play_bop(); loop_toggle.next(); }),
     new Obj(i_looping_on, () => { music.loop = false; play_bop(); loop_toggle.next(); })
   ]);
-  return new Union([ go_scene_1, play_toggle, loop_toggle, i_loop_connector ]);
+  const help_toggle = new Ring([
+    new Obj(i_help_off, () => { play_bop(); help_toggle.next(); }),
+    new Union([
+      new Obj(i_help_on, () => { play_bop(); help_toggle.next(); }),
+      i_help_labels
+    ])
+  ]);
+  return new Union([ go_scene_1, play_toggle, loop_toggle, help_toggle, i_loop_connector ]);
 })();
 
 const scene_1 = (() => {
