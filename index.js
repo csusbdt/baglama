@@ -84,7 +84,6 @@ const scene_1 = (() => {
     gain = gain.slice(0, i) + value + gain.slice(i + 1);
     set(key, gain);
   }
-  
   const button_0 = new Ring([
     new Obj(i_music_off_0, () => { set_digit("music_gain", 0, 1); play_bop(); button_0.next(); }),
     new Obj(i_music_on_0, () => { set_digit("music_gain", 0, 0); play_bop(); button_0.next(); })
