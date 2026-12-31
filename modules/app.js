@@ -77,18 +77,6 @@ export function play_sound(buffer, volume) {
   };
 }
 
-export function gain_from_digits(digits) {
-  if (digits === "1".repeat(digits.length)) return 1;
-  let gain = 0;
-  for (let i = 0; i < digits.length - 1; ++i) {
-    if (digits[i] === "1") gain += Math.pow(.5, i + 1);
-  }
-  if (digits[digits.length - 1] === "1") {
-    gain += Math.pow(.5, digits.length - 1);
-  }
-  return gain;
-}
-
 /////////////////////////////////////////////////////////////////////////////////////////
 //
 // input

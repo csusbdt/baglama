@@ -1,12 +1,11 @@
 // index.js
 
-import {
-  fill_canvas, set_input, load_assets, play_sound, gain_from_digits 
-} from "./modules/app.js";
-import { get, set            } from "./modules/state.js";
-import { Obj, Ring, Union    } from "./modules/objs.js";
-import { play_bop, play_thud } from "./modules/sfx.js";
-import { Music               } from "./modules/music.js";
+import { fill_canvas, set_input, load_assets, play_sound } from "./modules/app.js";
+import { gain_from_digits                                } from "./modules/helpers.js";
+import { get, set                                        } from "./modules/state.js";
+import { Obj, Ring, Union                                } from "./modules/objs.js";
+import { play_bop, play_thud                             } from "./modules/sfx.js";
+import { Music                                           } from "./modules/music.js";
 
 const [
   i_go_scene_1, i_loop_connector, i_looping_off, i_looping_on, i_play_off, i_play_on,
@@ -47,7 +46,6 @@ const [
   "./images/scene_1/thud_on_0.png",
   "./images/scene_1/thud_on_1.png",
   "./images/scene_1/thud_on_2.png"
-
 ]);
 
 const music = new Music("./music/baglama_0.mp3", {

@@ -1,7 +1,8 @@
 // modules/sfx.js
 
-import { audio, play_sound, gain_from_digits } from "./app.js";
-import { get, set                            } from "./state.js";
+import { audio, play_sound } from "./app.js";
+import { gain_from_digits  } from "./helpers.js";
+import { get, set          } from "./state.js";
 
 get("bop_gain", "100");
 get("thud_gain", "100");
