@@ -10,7 +10,7 @@ import { Music                                           } from "./modules/music
 const image_names_0 = [
   "go_scene_1", 
   "play_off", "play_on", "looping_off", "looping_on",
-  "loop_connector",
+  "loop_connector", "buffering",
   "help_labels", "help_off", "help_on"
 ];
 
@@ -23,9 +23,9 @@ const image_names_1 = [
 ];
 
 const [
-  i_go_scene_1, 
+  i_go_scene_1,
   i_play_off, i_play_on, i_looping_off, i_looping_on, 
-  i_loop_connector,
+  i_loop_connector, i_buffering,
   i_help_labels, i_help_off, i_help_on,
   i_go_scene_0,
   i_music_off_0, i_music_off_1, i_music_off_2, i_music_off_3, i_music_off_4, 
@@ -39,22 +39,16 @@ const [
   ...image_names_1.map(image_name => "./images/scene_1/" + image_name + ".png")
 ]);
 
+let buffering = false;
+
 const music = new Music("./music/baglama_0.mp3", {
   onEnded: () => {
     play_button.index = 0;
     update_canvas();
   },
   volume: gain_from_digits(get("music_gain", "11111")),
-  onBuffering: () => on_buffering()
+  onBuffering: (is_buffering) => { buffering = is_buffering; update_canvas(); }
 });
-
-function on_buffering(is_buffering) {
-  if (is_buffering) {
-    console.log("buffering audio delay");
-  } else {
-    console.log("buffering delay ended");
-  }
-}
 
 const scene_0 = (() => {
   const go_scene_1 = new Obj(i_go_scene_1, () => {
@@ -157,7 +151,18 @@ function input(p) {
 function update_canvas() {
   fill_canvas();
   scene.draw();
+  if (scene.index === 0 && buffering) i_buffering.draw();
 }
 
 set_input(input);
 update_canvas();
+
+// setTimeout(() => {
+//   buffering = true; 
+//   update_canvas();
+// }, 3000);
+
+// setTimeout(() => {
+//   buffering = false; 
+//   update_canvas();
+// }, 6000);
