@@ -41,15 +41,23 @@ const [
   ...image_names_1.map(image_name => "./images/scene_1/" + image_name + ".png")
 ]);
 
-let buffering = true;
+const buffering = new Ring([ new Obj(i_buffering), null ]);
+
+const play_toggle = new Ring([
+  new Obj(i_play_off, () => { music.play(); play_bop(); play_toggle.next(); }),
+  new Obj(i_play_on, () => { music.stop(); play_bop(); play_toggle.next(); })
+]);
 
 const music = new Music("./music/baglama_0.mp3", {
+  volume: gain_from_digits(get("music_gain", "11111")),
   onEnded: () => {
-    play_button.index = 0;
+    play_toggle.index = 0;
     update_canvas();
   },
-  volume: gain_from_digits(get("music_gain", "11111")),
-  onBuffering: is_buffering => { buffering = is_buffering; update_canvas(); }
+  onBuffering: is_buffering => { 
+    buffering.index = is_buffering ? 0 : 1; 
+    update_canvas(); 
+  }
 });
 
 const scene_0 = (() => {
@@ -58,10 +66,6 @@ const scene_0 = (() => {
     scene.next();
     set("scene_index", 1);
   });
-  const play_toggle = new Ring([
-    new Obj(i_play_off, () => { music.play(); play_bop(); play_toggle.next(); }),
-    new Obj(i_play_on, () => { music.stop(); play_bop(); play_toggle.next(); })
-  ]);
   const loop_toggle = new Ring([
     new Obj(i_looping_off, () => { music.loop = true; play_bop(); loop_toggle.next(); }),
     new Obj(i_looping_on, () => { music.loop = false; play_bop(); loop_toggle.next(); })
@@ -73,7 +77,7 @@ const scene_0 = (() => {
       i_help_labels
     ])
   ]);
-  return new Union([ go_scene_1, play_toggle, loop_toggle, help_toggle, i_loop_connector ]);
+  return new Union([ go_scene_1, play_toggle, loop_toggle, help_toggle, i_loop_connector, buffering ]);
 })();
 
 const scene_1 = (() => {
@@ -168,18 +172,7 @@ function input(p) {
 function update_canvas() {
   fill_canvas();
   scene.draw();
-  if (scene.index === 0 && buffering) i_buffering.draw();
 }
 
 set_input(input);
 update_canvas();
-
-// setTimeout(() => {
-//   buffering = true; 
-//   update_canvas();
-// }, 3000);
-
-// setTimeout(() => {
-//   buffering = false; 
-//   update_canvas();
-// }, 6000);

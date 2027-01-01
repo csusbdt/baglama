@@ -40,10 +40,10 @@ export class Ring {
     }
   }
   draw() { 
-    this.#objs[this.#index].draw(); 
+    this.#objs[this.#index]?.draw(); 
   }
   hit(p) {
-    if (this.#objs[this.#index].hit(p)) {
+    if (this.#objs[this.#index]?.hit(p)) {
       this.#f?.();
       return true;
     }
