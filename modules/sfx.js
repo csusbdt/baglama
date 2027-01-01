@@ -4,8 +4,8 @@ import { audio, play_sound } from "./app.js";
 import { gain_from_digits  } from "./helpers.js";
 import { get, set          } from "./state.js";
 
-get("bop_gain", "100");
-get("thud_gain", "100");
+get("bop_gain", "1000");
+get("thud_gain", "1000");
 
 export function play_bop() {
   const gain = gain_from_digits(get("bop_gain"));
