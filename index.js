@@ -41,7 +41,7 @@ const [
   ...image_names_1.map(image_name => "./images/scene_1/" + image_name + ".png")
 ]);
 
-let buffering = false;
+let buffering = true;
 
 const music = new Music("./music/baglama_0.mp3", {
   onEnded: () => {
