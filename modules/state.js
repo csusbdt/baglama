@@ -5,7 +5,7 @@ const APP = "baglama";
 let state = null;
 
 const initial_state = {
-  version: '0'
+  version: '1'
 };
 
 function save_state() {
